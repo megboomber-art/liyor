@@ -1,0 +1,32 @@
+name: Build and Push Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull source image
+        run: docker pull ghcr.io/mhsanaei/3x-ui:latest
+
+      - name: Tag image
+        run: docker tag ghcr.io/mhsanaei/3x-ui:latest ghcr.io/megboomber-art/liyor:latest
+
+      - name: Push image
+        run: docker push ghcr.io/megboomber-art/liyor:latest
